@@ -1,14 +1,18 @@
 /*=========================================
 		 IMPORTS 
 ==========================================*/
-import { IndicadorDanoPx } from './BancoDeImagens.js';
-import { CartasEmCampoStatus, EfeitosTodosEmCampo } from './ObjetosDeDados/CartasEmCampoSts.js';
-import { DadosMobsCards } from './ObjetosDeDados/BancoInfosCartas.js';
-import { CentralSkills } from './ObjetosDeDados/BancoDeSkills.js';
 import { CentralImagens } from './ObjetosDeDados/BancoDeimagens.js';
 import { state } from './VariaviesList/Variaveis.js';
-import { PlayerInfos } from '../PlayerInfos.js';
-import { PlyerAtacar, PlyerDefender, PlyerSkills, PlyerItems, PlyerStatus, controleEnergia } from './PlayerAcoes/PlayerAcoes.js';
+import { DadosMobsCards } from './ObjetosDeDados/BancoInfosCartas.js';
+import { CentralSkills } from './ObjetosDeDados/BancoDeSkills.js';
+
+import { MontarDeckEnimigo } from './IA_Combate/IA.js';
+import './Animacoes/Animacoes.js';
+import { IndicadorDanoPx } from './Animacoes/Animacoes.js';
+import { CartasEmCampoStatus, EfeitosTodosEmCampo } from './ObjetosDeDados/CartasEmCampoSts.js';
+
+//import { PlayerInfos } from '../PlayerInfos.js';
+import { PlyerAtacar, PlyerDefender, PlyerSkills, PlyerItems, PlyerStatus, controleEnergia } from './PlayerCombate/Player.js';
 
 /*=========================================
 		 VARIAVEIS 
@@ -19,7 +23,7 @@ let CartaAserExcluida;
 let cartaSelecionada = '';
 let abaAtivaPerfil = "doBot";
 let Turnos = 1;
-
+let VezdeQuem = 'Player';
 /*=========================================
 		 OBJETOS e ARRAYS
 ==========================================*/
@@ -35,51 +39,280 @@ window.tabuleiroPE = [
 ];
 
 /*=========================================
-		FUNÇÕES DE ANIMACOES
+		FUNÇÕES GERAIS
 ==========================================*/
-window.AnimacaoChacoalhar = function (div) {
-	let DivAnimar = document.getElementById(div);
-	DivAnimar.style.animation = 'chacoalhar 0.5s linear';
-
-	setTimeout(() => {
-		DivAnimar.style.animation = '';
-	}, 500);
+window.iniciarCombate = function(){
+	MontarDeckEnimigo(); 
+	CicloCartas(); 
+	mudarTela('TelaBatalha');
 }
-window.AnimacaoAtacar = function (div) {
-	let DivAnimar = document.getElementById(div);
-	DivAnimar.style.animation = 'IAatacar 0.5s linear';
-
-	setTimeout(() => {
-		DivAnimar.style.animation = '';
-	}, 500);
-}
-window.AnimacaoAtacarPlyr = function (div) {
-	let DivAnimar = document.getElementById(div);
-	DivAnimar.style.animation = 'PlyerAtacar 0.5s linear';
-
-	setTimeout(() => {
-		DivAnimar.style.animation = '';
-	}, 500);
-}
-window.IndicadorDeDanoM = function(Quem, Slot) {
-	let Pxtop; let Pxleft; let slotPx;
-	slotPx = `SLOT${Slot}`;
-	Pxleft = IndicadorDanoPx[Quem][slotPx].left;
-	Pxtop = IndicadorDanoPx[Quem][slotPx].top;
+window.AplicarEfeito = function(posicao, NomeCarta, slot, carta){
+	//console.log(`posicao: ${posicao} nome: ${NomedaCarta}`)
+	let tipoDoBuff = DadosMobsCards.Player[PersonagemEscolhido][NomeCarta].tipo;
+	let nomeEfeito = DadosMobsCards.Player[PersonagemEscolhido][NomeCarta].Nbuff;
 	
-	let boxDano  = document.getElementById('danoFlutuante');
-	boxDano.style.left = `${Pxleft}%`;
-	boxDano.style.top = `${Pxtop}%`;
-	boxDano.classList.remove('oculto');
+	if(tipoDoBuff == 'Defesa'){
+		EfeitosTodosEmCampo.Player[posicao][nomeEfeito] = {
+    	Turnos: 3,
+      Def: 20 / 100
+    };
+	}
+	else if(tipoDoBuff == 'Dano'){
+		EfeitosTodosEmCampo.Player[posicao][nomeEfeito] = {
+    	Turnos: 3,
+      Atk: 20 / 100
+    };
+	}
+	else if(tipoDoBuff == 'Cura'){
+		let QCura = DadosMobsCards.Player[PersonagemEscolhido][NomeCarta].cura;
+		let HPatual = CartasEmCampoStatus.Player[slot].HP;
+		let HpMax= CartasEmCampoStatus.Player[slot].HPMax;
+		CartasEmCampoStatus.Player[slot].HP = HPatual + QCura;
+		
+		if(CartasEmCampoStatus.Player[slot].HP > HpMax){
+			CartasEmCampoStatus.Player[slot].HP = HpMax;
+		}
+		
+		AtualizarHPs()
+	}
+	
+	const divaApagar = carta;
+	if (divaApagar) {
+		divaApagar.remove();
+		CartaAserExcluida = '';
+	}
+	cartaSelecionada = '';
+	colocaremCampo = "nao";
 }
-window.IndicadorDeDanoE = function() {
-	let boxDano  = document.getElementById('danoFlutuante');
-	boxDano.classList.add('oculto');
-}
+window.GanhoDeEnergia = function(){
+	for(let i = 1; i < 10; i++){
+		let EnergiaAtualM = CartasEmCampoStatus.IA[`PosicaoT${i}`].Energia;
+		CartasEmCampoStatus.IA[`PosicaoT${i}`].Energia = EnergiaAtualM + 1;
 
+		let EnergiaAtualP = CartasEmCampoStatus.Player[`PosicaoTP${i}`].Energia;
+		CartasEmCampoStatus.Player[`PosicaoTP${i}`].Energia = EnergiaAtualP + 1;
+
+		let EMobs = CartasEmCampoStatus.IA[`PosicaoT${i}`].Energia;
+		console.log(CartasEmCampoStatus.IA[`PosicaoT${i}`]);
+	}
+}
 /*=========================================
 		 FUNÇÕES GERAIS
 ==========================================*/
+let CartasASortear = [];
+
+window.resetarOBaralho = function(){
+	CartasASortear = [...CardsPlayer];
+	//alert(`reseto o baralho`)
+}
+window.CicloCartas = function () {
+	/* função que cria as cartas da mao do player ao iniciar o combate */
+	if(CartasASortear.length < 1){
+		resetarOBaralho();
+	};
+	
+	const MaoPlayer = document.getElementById("RowPlayer");
+	MaoPlayer.innerHTML = '';
+	cartasEMaos.length = 0;
+
+	for (let i = 0; i < 4; i++) {
+		const divCard = document.createElement("div");
+		divCard.id = `SlotC${i}`;
+		divCard.classList.add("CardsSlots", "imagemStyle");
+
+		const indiceSorteado = Math.floor(Math.random() * CartasASortear.length);
+		const CardSelecionado = CartasASortear.splice(indiceSorteado, 1)[0];
+
+		if (CardSelecionado) {
+			cartasEMaos.push(CardSelecionado)
+		}
+
+		divCard.dataset.nome = CardSelecionado;
+		let dataCard = divCard.dataset.nome;
+		let caminhoIMG = window.CentralImgCardsCF.ImagensComFundo[dataCard];
+
+		if (caminhoIMG) {
+			divCard.style.backgroundImage = `url('${caminhoIMG}')`;
+		}
+
+		divCard.onclick = function () {
+			window.CardSelecionado(this.id);
+		};
+
+		MaoPlayer.appendChild(divCard);
+	}
+};
+
+window.CardSelecionado = function (idCard) {
+	if(VezdeQuem != 'IA'){
+		AtualizarHPlayer();
+		const AllCards = document.querySelectorAll('#RowPlayer .CardsSlots');
+		AllCards.forEach(card => card.classList.remove('CardSelecionado'));
+		const CardAtual = document.getElementById(idCard);
+		CartaAserExcluida = CardAtual;
+		if (cartaSelecionada == '' || cartaSelecionada !== idCard) {
+			if (CardAtual) {
+				CardAtual.classList.add('CardSelecionado');
+				cartaSelecionada = idCard;
+				let partes = idCard.split("SlotC");
+				numero = partes[1];
+				colocaremCampo = "sim";
+			}
+			else {
+				console.error("Carta " + idCard + " não foi encontrada!");
+				return;
+			}
+		}
+		else if (cartaSelecionada === idCard) {
+			CardAtual.classList.remove('CardSelecionado');
+			colocaremCampo = "nao"
+			cartaSelecionada = '';
+		}
+	}
+};
+window.CardNoTabuleiro = function (CardPosition, Idslot) {
+	let slotTabuleiro = CardPosition;
+
+	// PEGAR A CATEGORIA DA CARTA, INVOCAÇÃO, BUFF E DEBUFF
+	let NomedaCarta = cartasEMaos[numero];
+	let CategoriaDaCarta = DadosMobsCards.Player[PersonagemEscolhido][NomedaCarta].Categoria;
+	
+	/*passar a posicao da carta para a funcao atacarPlayer*/
+	state.CartaEscolhida = Idslot;
+
+	let ExisteMsm = Idslot.split("PosicaoTP");
+	let NumVer = ExisteMsm[1];
+	let Verificar = NumVer - 1;
+
+	/* Parte de cima do pop onde fica a infos da carta do player selecionada */
+	const DisplayImg = document.getElementById("BoxImg");
+	const DisplayNome = document.getElementById("RowNome");
+	const DisplayTipo = document.getElementById("RowTipo");
+	
+	const DisplayHP = document.getElementById("hptext");
+	const DisplayHPFill = document.getElementById("hpfill");
+	
+	const DisplayEnergia = document.getElementById("Energiatext");
+	const DisplayEFill = document.getElementById("energiafill");
+	
+	const DisplayEfeitos = document.getElementById("RowEfeitos");
+	DisplayEfeitos.innerHTML = '';
+
+	if (!CardPosition) {
+		console.error("O slot do tabuleiro não foi passado para a função!");
+		return;
+	}
+	if (numero === undefined || numero === null) {
+		console.warn("Nenhuma carta foi selecionada ainda!");
+		return;
+	}
+
+	const CartasEmcampo = tabuleiroP.filter(slot => slot !== '').length;
+
+	if (colocaremCampo === "sim" && VezdeQuem != 'IA') {
+		if(CategoriaDaCarta == 'Invocacao' && tabuleiroP[Verificar] == ''){
+			if (CartasEmcampo < 4) {
+				let numeroint = +numero;
+				let IdCardMao = cartasEMaos[numeroint];
+				let caminhoIMG = CentralImagens.ImagensSemFundo[IdCardMao];
+	
+				let partes = Idslot.split("PosicaoTP");
+				let IdBoxTabuleiro = partes[1];
+				let indexPosition = +IdBoxTabuleiro - 1;
+				tabuleiroP[indexPosition] = IdCardMao;
+	
+				let IDslot = Idslot;
+				let Identif = IdCardMao;
+				let HP = DadosMobsCards.Player[PersonagemEscolhido][Identif].HPMax;
+				
+				CartasEmCampoStatus.Player[IDslot] = {
+					nome: Identif,
+					HP: HP,
+					HPMax: HP,
+					Energia: 1,
+					EnergiaMax: 6
+				};
+	
+				AtualizarHPs();
+	
+				if (caminhoIMG) {
+					slotTabuleiro.style.backgroundImage = `url('${caminhoIMG}')`;
+				}
+	
+				slotTabuleiro.dataset.IdUnico = `Mob${indexPosition}`;
+	
+				const divaApagar = CartaAserExcluida;
+	
+				if (divaApagar) {
+					divaApagar.remove();
+					CartaAserExcluida = '';
+				}
+				cartaSelecionada = '';
+				colocaremCampo = "nao";
+			} else {
+				console.log("Limite atingido");
+			}
+		} else if(CategoriaDaCarta !== 'Invocacao' && tabuleiroP[Verificar] !== '') 
+		{
+			let MobP = `Mob${Verificar}`
+			window.AplicarEfeito(MobP, NomedaCarta, Idslot, CartaAserExcluida);
+		}
+	}
+	else if (colocaremCampo === "nao" && VezdeQuem != 'IA') {
+		let partes = Idslot.split("PosicaoTP");
+		let IdBoxTabuleiro = partes[1];
+		let indexPosition = +IdBoxTabuleiro - 1;
+		let indexCarta = tabuleiroP[indexPosition];
+
+		if (tabuleiroP[indexPosition] !== '') {
+			let IDslot = Idslot;
+			let HPAtual = CartasEmCampoStatus.Player[IDslot].HP;
+			let HPmaximo = CartasEmCampoStatus.Player[IDslot].HPMax;
+			
+			let EnergAtual = CartasEmCampoStatus.Player[IDslot].Energia;
+			let Energmaximo = CartasEmCampoStatus.Player[IDslot].EnergiaMax;
+			
+			const CaminhoImg = CentralImgCardsCF.ImagensComFundo[indexCarta];
+
+			if (CaminhoImg) {
+				DisplayImg.style.backgroundImage = `url('${CaminhoImg}')`;
+			} else {
+				DisplayImg.style.backgroundImage = 'none';
+			}
+
+			DisplayNome.innerText = indexCarta;
+			state.cartaAtual = indexCarta;
+			DisplayHP.innerText = ` HP: ${HPAtual}/ ${HPmaximo}`;
+			DisplayEnergia.innerText = `Energia: ${EnergAtual}/ ${Energmaximo}`;
+			
+			let HPPorcentagem = (HPAtual / HPmaximo) * 100;
+			DisplayHPFill.style.width = `${HPPorcentagem}%`;
+			
+			let EnerPorcentagem = (EnergAtual / Energmaximo) * 100;
+			DisplayEFill.style.width = `${EnerPorcentagem}%`;
+			
+			DisplayTipo.innerText = "Monstro";
+
+			state.IdentificadorUnico = slotTabuleiro.dataset.IdUnico || "vazio";
+
+			Object.keys(EfeitosTodosEmCampo.Player[state.IdentificadorUnico] || {}).forEach(objetos => {
+				let EfeitoNome = objetos;
+				const EfeitoBox = document.createElement("div");
+				let ImgEfeito = CentralImagens.iconEfeitos[EfeitoNome];
+
+				EfeitoBox.classList.add('BoxsEfeitos', 'imagemStyle');
+				EfeitoBox.style.backgroundImage = `url('${ImgEfeito}')`;
+				DisplayEfeitos.appendChild(EfeitoBox);
+			})
+
+			window.AbrirPopPainel('Mostrar');
+		} else {
+			console.log("Selecionar uma carta");
+		}
+	}
+	perfilEmCampo();
+};
+
 window.AbrirPopPainel = function (PopCorpotamento) {
 	const POP = document.getElementById("PopPainelfundo");
 	const BtnAtacar = document.getElementById('BtnAtk');
@@ -94,103 +327,6 @@ window.AbrirPopPainel = function (PopCorpotamento) {
 		BtnAtacar.classList.remove("btnsAcoesATK");
 		BtnAtacar.classList.add("btnsAcoes");
 	}
-}
-window.MontarDeckEnimigo = function () {
-	const numeroSorteados = [];
-	const categoriaSorteados = [];
-	let numeromaxSortear = DecksMobs['Goblins'].length;
-	tabuleiroPE = [
-		['', '', ''],
-		['', '', ''],
-		['', '', '']
-	];
-
-	while (numeroSorteados.length < 6) {
-		const NRandom = Math.floor(Math.random() * numeromaxSortear);
-		let ID = DecksMobs['Goblins'][NRandom];
-		const ImgCaminho = CentralImagens.ImagensSemFundo[ID];
-
-		const monstroInfo = DadosMobsCards.IA[ID];
-		let posicoesPermitidas = monstroInfo.Posicao;
-
-		let linhaEscolhida = posicoesPermitidas[Math.floor(Math.random() * posicoesPermitidas.length)];
-		let minSlot = (linhaEscolhida - 1) * 3 + 1;
-		let maxSlot = minSlot + 2;
-
-		let PRandom = Math.floor(Math.random() * (maxSlot - minSlot + 1)) + minSlot;
-
-		if (!numeroSorteados.includes(PRandom)) {
-			numeroSorteados.push(PRandom);
-			let Pindex = PRandom - 1;
-
-			let linha = Math.floor(Pindex / 3);
-			let coluna = Pindex % 3;
-			tabuleiroPE[linha][coluna] = ID;
-
-			let Max = DadosMobsCards.IA[ID].HPMax;
-			let Min = DadosMobsCards.IA[ID].HPminimo;
-			let HPsorteado = Math.floor(Math.random() * (Max - Min)) + Min;
-
-			let chavePosicao = `PosicaoT${PRandom}`;
-			CartasEmCampoStatus.IA[chavePosicao] = {
-				nome: ID,
-				HP: HPsorteado,
-				HPMax: HPsorteado,
-				Energia: 1
-			};
-
-			const EnemyPosition = document.getElementById(`PosicaoT${PRandom}`);
-
-			if (EnemyPosition) {
-				EnemyPosition.style.backgroundImage = `url('${ImgCaminho}')`;
-			} else {
-				console.error(`Erro: O elemento HTML com ID 'PosicaoT${PRandom}' não foi encontrado na tela.`);
-			}
-		}
-	}
-
-	AtualizarHPs();
-}
-window.AtualizarHPlayer = function(){
-	const PreenchimentoHP = document.getElementById('PreenchimentoHP');
-
-	const TextHP = document.getElementById('TextHp');
-	let vidaBase = PlayerInfos.HP;
-	let VidaMax = PlayerInfos.HPMax;
-	
-	TextHP.innerText = `HP: ${vidaBase} | ${VidaMax}`;
-	
-	let HPPorcentagem = (vidaBase / VidaMax) * 100;
-		
-	PreenchimentoHP.style.width = `${HPPorcentagem}%`;
-}
-window.AtualizarHPs = function () {
-	/* Função para atualizar os Hps de todos em campo */
-	/* Parte dos Mobs da Ia*/
-	for (let i = 1; i <= 9; i++) {
-		const chavePosicao = document.getElementById(`PosicaoT${i}`);
-		const indexPosicao = `PosicaoT${i}`;
-		if (CartasEmCampoStatus.IA[indexPosicao].nome != '') {
-			const dadosP = CartasEmCampoStatus.IA[indexPosicao];
-			chavePosicao.innerText = ` HP:\n ${dadosP.HP}/ ${dadosP.HPMax}`;
-		} else {
-			chavePosicao.innerText = '';
-		}
-	}
-
-	/*Parte das cartas do Player*/
-	tabuleiroP.forEach((hpSlot, index) => {
-		if (hpSlot !== '') {
-			const numPosicao = index + 1;
-			const indexPosicao = `PosicaoTP${numPosicao}`;
-			const chavePosicao = document.getElementById(indexPosicao);
-			const dadosP = CartasEmCampoStatus.Player[indexPosicao];
-
-			if (chavePosicao && dadosP) {
-				chavePosicao.innerText = ` HP:\n ${dadosP.HP}/ ${dadosP.HPMax}`;
-			}
-		}
-	});
 }
 window.perfilEmCampo = function (aba) {
 	/* Função que cria os perfies dos mobs em campo no pop, criando suas fotos, hp e nomes */
@@ -288,194 +424,34 @@ window.perfilEmCampo = function (aba) {
 		}
 	});
 };
-window.CicloCartas = function () {
-	/* função que cria as cartas da mao do player ao iniciar o combate */
-	const CartasASortear = [...CardsPlayer];
-	const MaoPlayer = document.getElementById("RowPlayer");
-	MaoPlayer.innerHTML = '';
-	cartasEMaos.length = 0;
-
-	for (let i = 0; i < 4; i++) {
-		const divCard = document.createElement("div");
-		divCard.id = `SlotC${i}`;
-		divCard.classList.add("CardsSlots", "imagemStyle");
-
-		const indiceSorteado = Math.floor(Math.random() * CartasASortear.length);
-		const CardSelecionado = CartasASortear.splice(indiceSorteado, 1)[0];
-
-		if (CardSelecionado) {
-			cartasEMaos.push(CardSelecionado)
-		}
-
-		divCard.dataset.nome = CardSelecionado;
-		let dataCard = divCard.dataset.nome;
-		let caminhoIMG = window.CentralImgCardsCF.ImagensComFundo[dataCard];
-
-		if (caminhoIMG) {
-			divCard.style.backgroundImage = `url('${caminhoIMG}')`;
-		}
-
-		divCard.onclick = function () {
-			window.CardSelecionado(this.id);
-		};
-
-		MaoPlayer.appendChild(divCard);
-	}
-};
-window.CardSelecionado = function (idCard) {
-	AtualizarHPlayer();
-	const AllCards = document.querySelectorAll('#RowPlayer .CardsSlots');
-	AllCards.forEach(card => card.classList.remove('CardSelecionado'));
-	const CardAtual = document.getElementById(idCard);
-	CartaAserExcluida = CardAtual;
-	if (cartaSelecionada == '' || cartaSelecionada !== idCard) {
-		if (CardAtual) {
-			CardAtual.classList.add('CardSelecionado');
-			cartaSelecionada = idCard;
-			let partes = idCard.split("SlotC");
-			numero = partes[1];
-			colocaremCampo = "sim";
-		}
-		else {
-			console.error("Carta " + idCard + " não foi encontrada!");
-			return;
-		}
-	}
-	else if (cartaSelecionada === idCard) {
-		CardAtual.classList.remove('CardSelecionado');
-		colocaremCampo = "nao"
-		cartaSelecionada = '';
-	}
-};
-window.CardNoTabuleiro = function (CardPosition, Idslot) {
-	let slotTabuleiro = CardPosition;
-
-	// PEGAR A CATEGORIA DA CARTA, INVOCAÇÃO, BUFF E DEBUFF
-	let NomedaCarta = cartasEMaos[numero];
-	let CategoriaDaCarta = DadosMobsCards.Player[PersonagemEscolhido][NomedaCarta].Categoria;
-	
-	/*passar a posicao da carta para a funcao atacarPlayer*/
-	state.CartaEscolhida = Idslot;
-
-	let ExisteMsm = Idslot.split("PosicaoTP");
-	let NumVer = ExisteMsm[1];
-	let Verificar = NumVer - 1;
-
-	/* Parte de cima do pop onde fica a infos da carta do player selecionada */
-	const DisplayImg = document.getElementById("BoxImg");
-	const DisplayNome = document.getElementById("RowNome");
-	const DisplayTipo = document.getElementById("RowTipo");
-	const DisplayHP = document.getElementById("hptext");
-	const DisplayEfeitos = document.getElementById("RowEfeitos");
-	DisplayEfeitos.innerHTML = '';
-
-	if (!CardPosition) {
-		console.error("O slot do tabuleiro não foi passado para a função!");
-		return;
-	}
-	if (numero === undefined || numero === null) {
-		console.warn("Nenhuma carta foi selecionada ainda!");
-		return;
-	}
-
-	const CartasEmcampo = tabuleiroP.filter(slot => slot !== '').length;
-
-	if (colocaremCampo === "sim") {
-		if(CategoriaDaCarta == 'Invocacao' && tabuleiroP[Verificar] == ''){
-			if (CartasEmcampo < 4) {
-				let numeroint = +numero;
-				let IdCardMao = cartasEMaos[numeroint];
-				let caminhoIMG = CentralImagens.ImagensSemFundo[IdCardMao];
-	
-				let partes = Idslot.split("PosicaoTP");
-				let IdBoxTabuleiro = partes[1];
-				let indexPosition = +IdBoxTabuleiro - 1;
-				tabuleiroP[indexPosition] = IdCardMao;
-	
-				let IDslot = Idslot;
-				let Identif = IdCardMao;
-				let HP = DadosMobsCards.Player[PersonagemEscolhido][Identif].HPMax;
-	
-				CartasEmCampoStatus.Player[IDslot] = {
-					nome: Identif,
-					HP: HP,
-					HPMax: HP,
-					Energia: 1
-				};
-	
-				AtualizarHPs();
-	
-				if (caminhoIMG) {
-					slotTabuleiro.style.backgroundImage = `url('${caminhoIMG}')`;
-				}
-	
-				slotTabuleiro.dataset.IdUnico = `Mob${indexPosition}`;
-	
-				const divaApagar = CartaAserExcluida;
-	
-				if (divaApagar) {
-					divaApagar.remove();
-					CartaAserExcluida = '';
-				}
-				cartaSelecionada = '';
-				colocaremCampo = "nao";
-			} else {
-				console.log("Limite atingido");
-			}
-		} else if(CategoriaDaCarta !== 'Invocacao' && tabuleiroP[Verificar] !== '') 
-		{
-			alert(`Aplicar buff`)
-		}
-		
-	}
-	else if (colocaremCampo === "nao") {
-		let partes = Idslot.split("PosicaoTP");
-		let IdBoxTabuleiro = partes[1];
-		let indexPosition = +IdBoxTabuleiro - 1;
-		let indexCarta = tabuleiroP[indexPosition];
-
-		if (tabuleiroP[indexPosition] !== '') {
-			let IDslot = Idslot;
-			let HPAtual = CartasEmCampoStatus.Player[IDslot].HP;
-			let HPmaximo = CartasEmCampoStatus.Player[IDslot].HPMax;
-
-			const CaminhoImg = CentralImgCardsCF.ImagensComFundo[indexCarta];
-
-			if (CaminhoImg) {
-				DisplayImg.style.backgroundImage = `url('${CaminhoImg}')`;
-			} else {
-				DisplayImg.style.backgroundImage = 'none';
-			}
-
-			DisplayNome.innerText = indexCarta;
-			state.cartaAtual = indexCarta;
-			DisplayHP.innerText = ` HP: ${HPAtual}/ ${HPmaximo}`;
-
-			DisplayTipo.innerText = "Monstro";
-
-			state.IdentificadorUnico = slotTabuleiro.dataset.IdUnico || "vazio";
-
-			Object.keys(EfeitosTodosEmCampo.Player[state.IdentificadorUnico] || {}).forEach(objetos => {
-				let EfeitoNome = objetos;
-				const EfeitoBox = document.createElement("div");
-				let ImgEfeito = CentralImagens.iconEfeitos[EfeitoNome];
-
-				EfeitoBox.classList.add('BoxsEfeitos', 'imagemStyle');
-				EfeitoBox.style.backgroundImage = `url('${ImgEfeito}')`;
-				DisplayEfeitos.appendChild(EfeitoBox);
-			})
-
-			window.AbrirPopPainel('Mostrar');
+window.AtualizarHPs = function () {
+	/* Função para atualizar os Hps de todos em campo */
+	/* Parte dos Mobs da Ia*/
+	for (let i = 1; i <= 9; i++) {
+		const chavePosicao = document.getElementById(`PosicaoT${i}`);
+		const indexPosicao = `PosicaoT${i}`;
+		if (CartasEmCampoStatus.IA[indexPosicao].nome != '') {
+			const dadosP = CartasEmCampoStatus.IA[indexPosicao];
+			chavePosicao.innerText = ` HP:\n ${dadosP.HP}/ ${dadosP.HPMax}`;
 		} else {
-			console.log("Selecionar uma carta");
+			chavePosicao.innerText = '';
 		}
 	}
-	perfilEmCampo();
-};
 
-/*======================================================
-  FUNÇÕES DE VERIFICAÇÃO COMO MORTE DE ALGUMA CARTA, ETC.
-=======================================================*/
+	/*Parte das cartas do Player*/
+	tabuleiroP.forEach((hpSlot, index) => {
+		if (hpSlot !== '') {
+			const numPosicao = index + 1;
+			const indexPosicao = `PosicaoTP${numPosicao}`;
+			const chavePosicao = document.getElementById(indexPosicao);
+			const dadosP = CartasEmCampoStatus.Player[indexPosicao];
+
+			if (chavePosicao && dadosP) {
+				chavePosicao.innerText = ` HP:\n ${dadosP.HP}/ ${dadosP.HPMax}`;
+			}
+		}
+	});
+}
 window.verificarMorte = function (CartaAlvo) {
 	let MobDeletar = CartaAlvo;
 	const PosicaoNoTabuleiro = document.getElementById(MobDeletar);
@@ -509,10 +485,13 @@ window.terminarCombateAtual = function () {
 	mudarTela('TelaPrincipal')
 }
 window.EncerrarTurno = function () {
-	AcoesIA();
+	if(VezdeQuem == 'Player'){
+		AcoesIA();
+	}else{
+		console.log(`ja em acao`)
+	}
 }
-window.VerificarTurnos = function (Vez) {
-	let VezdeQuem;
+window.VerificarTurnos = function (Vez) {;
 	const DivTurno = document.getElementById('BoxTurno');
 
 	if (Vez == 'IA') {
@@ -522,105 +501,10 @@ window.VerificarTurnos = function (Vez) {
 	else {
 		VezdeQuem = 'Player';
 		controleEnergia('resetar');
+		GanhoDeEnergia();
+		CicloCartas();
 	}
 	DivTurno.innerText = `Turno: ${VezdeQuem}`;
-}
-window.AcoesIA = async function () {
-	let VerifCartaPemCampo = 0;
-	let danoAplicar;
-	VerificarTurnos('IA');
-
-	tabuleiroP.forEach(nome => {
-		if (nome !== '') {
-			VerifCartaPemCampo = VerifCartaPemCampo + 1;
-		}
-	})
-
-	if (VerifCartaPemCampo > 0) {
-		const MobsList = tabuleiroPE.flat();
-		let MobAgindo;
-
-		for (let index = 0; index < MobsList.length; index++) {
-			let Num = index + 1;
-			MobAgindo = `PosicaoT${Num}`;
-
-			if (CartasEmCampoStatus.IA[MobAgindo].nome != '') {
-
-				let cartaAtualMob = CartasEmCampoStatus.IA[MobAgindo].nome;
-				let MobInfos = DadosMobsCards.IA[cartaAtualMob].categoria;
-
-				let AlvosValidos = [];
-
-				if (MobInfos === 'ranged') {
-					for (let i = 0; i < tabuleiroP.length; i++) {
-						if (tabuleiroP[i] != '') {
-							AlvosValidos.push(i + 1);
-						}
-					}
-				} else {
-					let frontRow = [1, 2, 3].filter(slotNum => tabuleiroP[slotNum - 1] !== '');
-					let middleRow = [4, 5, 6].filter(slotNum => tabuleiroP[slotNum - 1] !== '');
-					let backRow = [7, 8, 9].filter(slotNum => tabuleiroP[slotNum - 1] !== '');
-
-					if (frontRow.length > 0) {
-						AlvosValidos = frontRow;
-					} else if (middleRow.length > 0) {
-						AlvosValidos = middleRow;
-					} else {
-						AlvosValidos = backRow;
-					}
-				}
-
-				if (AlvosValidos.length === 0) {
-					break;
-				}
-
-				AnimacaoAtacar(MobAgindo);
-
-				const numSortear = AlvosValidos.length;
-				let NRandom = Math.floor(Math.random() * numSortear);
-				let NumVerificado = AlvosValidos[NRandom];
-				let PPlayer = `PosicaoTP${NumVerificado}`;
-
-				IndicadorDeDanoM('PxPlayer', NumVerificado);
-				await new Promise(resolve => setTimeout(resolve, 300));
-				AnimacaoChacoalhar(PPlayer);
-				
-				danoAplicar = DadosMobsCards.IA[cartaAtualMob].dano;
-				let HPlayer = CartasEmCampoStatus.Player[PPlayer].HP;
-
-				CartasEmCampoStatus.Player[PPlayer].HP = HPlayer - danoAplicar;
-				const DivT = document.getElementById(PPlayer);
-				
-				/* Codigo para quando o mob morrer */
-				if (CartasEmCampoStatus.Player[PPlayer].HP <= 0) {
-					CartasEmCampoStatus.Player[PPlayer].HP = 0;
-					CartasEmCampoStatus.Player[PPlayer].nome = '';
-					CartasEmCampoStatus.Player[PPlayer].HPMax = 0;
-					CartasEmCampoStatus.Player[PPlayer].Energia = 1;
-
-					let posicao = NumVerificado - 1;
-					tabuleiroP[posicao] = '';
-
-					AtualizarHPs();
-
-					DivT.innerText = '';
-					DivT.style.backgroundImage = `url('')`;
-				}
-				else {
-					AtualizarHPs();
-				}
-
-				await new Promise(resolve => setTimeout(resolve, 200));
-				IndicadorDeDanoE();
-				await new Promise(resolve => setTimeout(resolve, 800));
-			}
-		}
-	} else {
-		console.log('Campo vazio')
-	}
-
-	VerificarTurnos('Player');
 }
 window.VerificarEfeitos = function(){
 	for(let i = 0; i < 9; i++){

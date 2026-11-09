@@ -58,6 +58,10 @@ export const CentralImagens = {
 		'GoblinLancer': '/Imagens/Mobs/GoblinLancer.png',
 	},
 	iconEfeitos: {
+		'SFortitude': '/Imagens/Deck-Druida/SymFortitudeS.png',
+		'SCura': '/Imagens/Deck-Druida/SymHealS.png',
+		'SNatureza': '/Imagens/Deck-Druida/SymNatureS.png',
+		
 		'Poison': '/Imagens/EfeitosIcons/PoisonEfeito.png',
 		'Burn': '/Imagens/EfeitosIcons/burnEfeito.png',
 		'Protecao': '/Imagens/EfeitosIcons/ProteçãoEfeito.png'

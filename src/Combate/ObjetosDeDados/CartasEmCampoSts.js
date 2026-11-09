@@ -1,33 +1,34 @@
 /* CENTRAL DAS INFORMAÇÕES TODAS AS CARTAS EM COMBATE*/
+const status = (nome = '', hp = 0, hpMax = 0, e = 1, eMax = 6) =>  ({ nome, HP: hp, HPMax: hpMax, Energia: e, EnergiaMax: eMax });
+
 export const CartasEmCampoStatus = {
-	IA: {
-		PosicaoT1: { nome: '', HP: 0, HPMax: 0, Energia: 1 },
-		PosicaoT2: { nome: '', HP: 0, HPMax: 0, Energia: 1 },
-		PosicaoT3: { nome: '', HP: 0, HPMax: 0, Energia: 1 },
-		PosicaoT4: { nome: '', HP: 0, HPMax: 0, Energia: 1 },
-		PosicaoT5: { nome: '', HP: 0, HPMax: 0, Energia: 1 },
-		PosicaoT6: { nome: '', HP: 0, HPMax: 0, Energia: 1 },
-		PosicaoT7: { nome: '', HP: 0, HPMax: 0, Energia: 1 },
-		PosicaoT8: { nome: '', HP: 0, HPMax: 0, Energia: 1 },
-		PosicaoT9: { nome: '', HP: 0, HPMax: 0, Energia: 1 }
-	},
-	Player: {
-		PosicaoTP1: { nome: '', HP: 0, HPMax: 0, Energia: 1 },
-		PosicaoTP2: { nome: '', HP: 0, HPMax: 0, Energia: 1 },
-		PosicaoTP3: { nome: '', HP: 0, HPMax: 0, Energia: 1 },
-		PosicaoTP4: { nome: '', HP: 0, HPMax: 0, Energia: 1 },
-		PosicaoTP5: { nome: '', HP: 0, HPMax: 0, Energia: 1 },
-		PosicaoTP6: { nome: '', HP: 0, HPMax: 0, Energia: 1 },
-		PosicaoTP7: { nome: '', HP: 0, HPMax: 0, Energia: 1 },
-		PosicaoTP8: { nome: '', HP: 0, HPMax: 0, Energia: 1 },
-		PosicaoTP9: { nome: '', HP: 0, HPMax: 0, Energia: 1 }
-	}
+  IA: {
+    PosicaoT1: status(),
+    PosicaoT2: status(),
+    PosicaoT3: status(),
+    PosicaoT4: status(),
+    PosicaoT5: status(),
+    PosicaoT6: status(),
+    PosicaoT7: status(),
+    PosicaoT8: status(),
+    PosicaoT9: status(),
+  },
+  Player: {
+    PosicaoTP1: status(),
+    PosicaoTP2: status(),
+    PosicaoTP3: status(),
+    PosicaoTP4: status(),
+    PosicaoTP5: status(),
+    PosicaoTP6: status(),
+    PosicaoTP7: status(),
+    PosicaoTP8: status(),
+    PosicaoTP9: status(),
+  }
 };
+
 export const EfeitosTodosEmCampo = {
 	Player: {
-		Mob0: {
-			'Burn': { turnos: 2, dano: 4 },
-		},
+		Mob0: {},
 		Mob1: {},
 		Mob2: {},
 		Mob3: {},

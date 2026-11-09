@@ -1,10 +1,10 @@
 /* CENTRAL DE TODAS AS IMAGENS DO GAME*/
 export const DadosMobsCards = {
 	IA: {
-		'GoblinGuerreiro': { HPMax: 30, HPminimo: 23, dano: 3, Posicao: [3], categoria: 'meele' },
-		'GoblinArcher': { HPMax: 20, HPminimo: 17, dano: 6, Posicao: [1], categoria: 'ranged' },
-		'GoblinMage': { HPMax: 15, HPminimo: 13, dano: 9, Posicao: [1], categoria: 'ranged' },
-		'GoblinLancer': { HPMax: 25, HPminimo: 22, dano: 4, Posicao: [2], categoria: 'meele' },
+		'GoblinGuerreiro': { HPMax: 30, HPminimo: 23, dano: 1, Posicao: [3], categoria: 'meele' },
+		'GoblinArcher': { HPMax: 20, HPminimo: 17, dano: 1, Posicao: [1], categoria: 'ranged' },
+		'GoblinMage': { HPMax: 15, HPminimo: 13, dano: 1, Posicao: [1], categoria: 'ranged' },
+		'GoblinLancer': { HPMax: 25, HPminimo: 22, dano: 1, Posicao: [2], categoria: 'meele' },
 	},
 	Player: {
 		Druida:{ //DRUIDA CARDS | SUMMONS
@@ -16,19 +16,19 @@ export const DadosMobsCards = {
 			
 			'Dragao': { HPMax: 40, dano: 10, Categoria: 'Invocacao', tipo: 'Mob', skills: ['Crunch', 'Lança Chamas', 'Palvaras Arcanas', 'Diginidade de um Rei'] },
 			
-			'Sapo': { HPMax: 18, dano: 10, Categoria: 'Invocacao', tipo: 'Mob', skills: ['Cabeçada', 'Lingua Venenosa', 'Aumento de veneno'] },
+			'Sapo': { HPMax: 18, dano: 10, Categoria: 'Invocacao', tipo: 'Mob', skills: ['Cabeçada', 'Aumento de veneno', 'Lingua Venenosa'] },
 			
 			'Cobra': { HPMax: 18, dano: 10, Categoria: 'Invocacao', tipo: 'Mob', skills: ['Crunch', 'Lança Chamas'] },
 			
 			'Escorpiao': { HPMax: 18, dano: 10, Categoria: 'Invocacao', tipo: 'Mob', skills: ['Crunch']	},
 			
-			'Coelho': { HPMax: 40, dano: 10, Categoria: 'Invocacao', tipo: 'Mob', skills: ['Crunch', 'Lança Chamas']	},
+			'Coelho': { HPMax: 40, dano: 10, Categoria: 'Invocacao', tipo: 'Mob', skills: ['Pé de coelho', 'Bite']	},
 			
-			'Aranha': { HPMax: 40, dano: 10, Categoria: 'Invocacao', tipo: 'Mob', skills: ['Crunch', 'Lança Chamas']	},
+			'Aranha': { HPMax: 40, dano: 10, Categoria: 'Invocacao', tipo: 'Mob', skills: ['Aplicar veneno', 'Crunch', 'Lançar teia']	},
 			//DRUIDA CARDS | BUFFS E DEBUFFS
-			'SFortitude': { buff: 'Fortitude', Categoria: 'buff', tipo: 'Defesa' },
-			'SCura': { buff: 'Fortitude', Categoria: 'buff', tipo: 'Cura' },
-			'SNatureza': { buff: 'Fortitude', Categoria: 'buff', tipo: 'Dano' },
+			'SFortitude': { Nbuff: 'SFortitude', Categoria: 'buff', tipo: 'Defesa' },
+			'SCura': { Nbuff: 'SFortitude', Categoria: 'buff', tipo: 'Cura', cura: 20 },
+			'SNatureza': { Nbuff: 'SFortitude', Categoria: 'buff', tipo: 'Dano' },
 		},
 		WeaponMaster: {
 			//WEAPON MASTER CARDS | SUMMONS

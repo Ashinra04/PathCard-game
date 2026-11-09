@@ -110,6 +110,11 @@ POP PAINEL
 	border: 1px solid #C2C18A;
 	background-color: #2A2D34;
 }
+.btnsSkills {
+	height: 100%; width: 100%;
+	border: 1px solid #C2C18A;
+	background-color: #3a3f49;
+}
 .btnsAcoesAtivado {
 	background-color: #31384a;
 }
