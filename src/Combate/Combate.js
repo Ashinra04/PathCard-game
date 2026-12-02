@@ -143,6 +143,180 @@ window.CicloCartas = function () {
 	}
 };
 
+function montarPainelPlayer(CardPosition, Idslot){
+	let slotTabuleiro = CardPosition;
+		// PEGAR A CATEGORIA DA CARTA, INVOCAÇÃO, BUFF E DEBUFF
+		let NomedaCarta = cartasEMaos[numero];
+		let CategoriaDaCarta = DadosMobsCards.Player[PersonagemEscolhido][NomedaCarta].Categoria;
+		
+		/*passar a posicao da carta para a funcao atacarPlayer*/
+		state.CartaEscolhida = Idslot;
+	
+		let ExisteMsm = Idslot.split("PosicaoTP");
+		let NumVer = ExisteMsm[1];
+		let Verificar = NumVer - 1;
+	
+		/* Parte de cima do pop onde fica a infos da carta do player selecionada */
+		const DisplayImg = document.getElementById("BoxImg");
+		const DisplayNome = document.getElementById("RowNome");
+		const DisplayTipo = document.getElementById("RowTipo");
+		
+		const DisplayHP = document.getElementById("hptext");
+		const DisplayHPFill = document.getElementById("hpfill");
+		
+		const DisplayEnergia = document.getElementById("Energiatext");
+		const DisplayEFill = document.getElementById("energiafill");
+		
+		const DisplayEfeitos = document.getElementById("RowEfeitos");
+		DisplayEfeitos.innerHTML = '';
+	
+		if (!CardPosition) {
+			console.error("O slot do tabuleiro não foi passado para a função!");
+			return;
+		}
+		if (numero === undefined || numero === null) {
+			console.warn("Nenhuma carta foi selecionada ainda!");
+			return;
+		}
+	
+		const CartasEmcampo = tabuleiroP.filter(slot => slot !== '').length;
+	
+		if (colocaremCampo === "sim" && VezdeQuem != 'IA') {
+			if(CategoriaDaCarta == 'Invocacao' && tabuleiroP[Verificar] == ''){
+				if (CartasEmcampo < 4) {
+					let numeroint = +numero;
+					let IdCardMao = cartasEMaos[numeroint];
+					let caminhoIMG = CentralImagens.ImagensSemFundo[IdCardMao];
+		
+					let partes = Idslot.split("PosicaoTP");
+					let IdBoxTabuleiro = partes[1];
+					let indexPosition = +IdBoxTabuleiro - 1;
+					tabuleiroP[indexPosition] = IdCardMao;
+		
+					let IDslot = Idslot;
+					let Identif = IdCardMao;
+					let HP = DadosMobsCards.Player[PersonagemEscolhido][Identif].HPMax;
+					
+					CartasEmCampoStatus.Player[IDslot] = {
+						nome: Identif,
+						HP: HP,
+						HPMax: HP,
+						Energia: 1,
+						EnergiaMax: 6
+					};
+		
+					AtualizarHPs();
+		
+					if (caminhoIMG) {
+						slotTabuleiro.style.backgroundImage = `url('${caminhoIMG}')`;
+					}
+		
+					slotTabuleiro.dataset.IdUnico = `Mob${indexPosition}`;
+		
+					const divaApagar = CartaAserExcluida;
+		
+					if (divaApagar) {
+						divaApagar.remove();
+						CartaAserExcluida = '';
+					}
+					cartaSelecionada = '';
+					colocaremCampo = "nao";
+				} else {
+					console.log("Limite atingido");
+				}
+			} else if(CategoriaDaCarta !== 'Invocacao' && tabuleiroP[Verificar] !== '') 
+			{
+				let MobP = `Mob${Verificar}`
+				window.AplicarEfeito(MobP, NomedaCarta, Idslot, CartaAserExcluida);
+			}
+		}
+		else if (colocaremCampo === "nao" && VezdeQuem != 'IA') {
+			let partes = Idslot.split("PosicaoTP");
+			let IdBoxTabuleiro = partes[1];
+			let indexPosition = +IdBoxTabuleiro - 1;
+			let indexCarta = tabuleiroP[indexPosition];
+	
+			if (tabuleiroP[indexPosition] !== '') {
+				let IDslot = Idslot;
+				let HPAtual = CartasEmCampoStatus.Player[IDslot].HP;
+				let HPmaximo = CartasEmCampoStatus.Player[IDslot].HPMax;
+				
+				let EnergAtual = CartasEmCampoStatus.Player[IDslot].Energia;
+				let Energmaximo = CartasEmCampoStatus.Player[IDslot].EnergiaMax;
+				
+				const CaminhoImg = CentralImgCardsCF.ImagensComFundo[indexCarta];
+	
+				if (CaminhoImg) {
+					DisplayImg.style.backgroundImage = `url('${CaminhoImg}')`;
+				} else {
+					DisplayImg.style.backgroundImage = 'none';
+				}
+	
+				DisplayNome.innerText = indexCarta;
+				state.cartaAtual = indexCarta;
+				DisplayHP.innerText = ` HP: ${HPAtual}/ ${HPmaximo}`;
+				DisplayEnergia.innerText = `Energia: ${EnergAtual}/ ${Energmaximo}`;
+				
+				let HPPorcentagem = (HPAtual / HPmaximo) * 100;
+				DisplayHPFill.style.width = `${HPPorcentagem}%`;
+				
+				let EnerPorcentagem = (EnergAtual / Energmaximo) * 100;
+				DisplayEFill.style.width = `${EnerPorcentagem}%`;
+				
+				DisplayTipo.innerText = "Monstro";
+	
+				state.IdentificadorUnico = slotTabuleiro.dataset.IdUnico || "vazio";
+	
+				Object.keys(EfeitosTodosEmCampo.Player[state.IdentificadorUnico] || {}).forEach(objetos => {
+					let EfeitoNome = objetos;
+					const EfeitoBox = document.createElement("div");
+					let ImgEfeito = CentralImagens.iconEfeitos[EfeitoNome];
+	
+					EfeitoBox.classList.add('BoxsEfeitos', 'imagemStyle');
+					EfeitoBox.style.backgroundImage = `url('${ImgEfeito}')`;
+					DisplayEfeitos.appendChild(EfeitoBox);
+				})
+	
+				window.AbrirPopPainel('Mostrar');
+			} else {
+				console.log("Selecionar uma carta");
+			}
+		}
+		perfilEmCampo();
+}
+function montarPainelBOT(CardPosition, Idslot){
+	let partes = Idslot.split("PosicaoT");
+	let Numero = partes[1];
+	let Index = Numero - 1;
+	state.mobPosition = `Mob${Index}`;
+	state.Card_IA_Posicao = Idslot;
+
+	let statusMob = CartasEmCampoStatus.IA[Idslot];
+	let nomeMOB = document.getElementById('caixa-nome');
+	let TipoMOB = document.getElementById('caixa-tipo');
+	nomeMOB.innerText = statusMob.nome;
+	let CategoriaMob = DadosMobsCards?.IA?.[statusMob.nome]?.tipo ?? 'nao achou';
+	TipoMOB.innerText = CategoriaMob;
+	
+	let PopUp = document.getElementById('PopPainelfundo');
+	let HPtext = document.getElementById('HP-Filltext');
+	let Etext = document.getElementById('E-Filltext');
+	
+	let HPFill = document.getElementById('HP-preenchimento-fill');
+	let EFill = document.getElementById('E-preenchimento-fill');
+	
+	let HPPorcentagem = (statusMob.HP / statusMob.HPMax) * 100;
+	HPFill.style.width = `${HPPorcentagem}%`;
+	
+	let EPorcentagem = (statusMob.Energia / 6) * 100;
+	EFill.style.width = `${EPorcentagem}%`;
+	
+	HPtext.innerText = `${statusMob.HP}/ ${statusMob.HPMax}`;
+	Etext.innerText = `${statusMob.Energia}/ 6`;
+	
+	PopUp.classList.remove('oculto');
+}
+	
 window.CardSelecionado = function (idCard) {
 	if(VezdeQuem != 'IA'){
 		AtualizarHPlayer();
@@ -170,147 +344,25 @@ window.CardSelecionado = function (idCard) {
 		}
 	}
 };
-window.CardNoTabuleiro = function (CardPosition, Idslot) {
-	let slotTabuleiro = CardPosition;
-
-	// PEGAR A CATEGORIA DA CARTA, INVOCAÇÃO, BUFF E DEBUFF
-	let NomedaCarta = cartasEMaos[numero];
-	let CategoriaDaCarta = DadosMobsCards.Player[PersonagemEscolhido][NomedaCarta].Categoria;
+window.CardNoTabuleiro = function (CardPosition, Idslot, Quem) {
+	let PopPainel = document.getElementById('PopPainel');
+	let PainelBOT = document.getElementById('Painel-IA');
 	
-	/*passar a posicao da carta para a funcao atacarPlayer*/
-	state.CartaEscolhida = Idslot;
-
-	let ExisteMsm = Idslot.split("PosicaoTP");
-	let NumVer = ExisteMsm[1];
-	let Verificar = NumVer - 1;
-
-	/* Parte de cima do pop onde fica a infos da carta do player selecionada */
-	const DisplayImg = document.getElementById("BoxImg");
-	const DisplayNome = document.getElementById("RowNome");
-	const DisplayTipo = document.getElementById("RowTipo");
-	
-	const DisplayHP = document.getElementById("hptext");
-	const DisplayHPFill = document.getElementById("hpfill");
-	
-	const DisplayEnergia = document.getElementById("Energiatext");
-	const DisplayEFill = document.getElementById("energiafill");
-	
-	const DisplayEfeitos = document.getElementById("RowEfeitos");
-	DisplayEfeitos.innerHTML = '';
-
-	if (!CardPosition) {
-		console.error("O slot do tabuleiro não foi passado para a função!");
-		return;
+	if(Quem == 'Player'){
+		PainelBOT.classList.add('oculto');
+		PopPainel.classList.remove('oculto');
+		montarPainelPlayer(CardPosition, Idslot);
 	}
-	if (numero === undefined || numero === null) {
-		console.warn("Nenhuma carta foi selecionada ainda!");
-		return;
-	}
-
-	const CartasEmcampo = tabuleiroP.filter(slot => slot !== '').length;
-
-	if (colocaremCampo === "sim" && VezdeQuem != 'IA') {
-		if(CategoriaDaCarta == 'Invocacao' && tabuleiroP[Verificar] == ''){
-			if (CartasEmcampo < 4) {
-				let numeroint = +numero;
-				let IdCardMao = cartasEMaos[numeroint];
-				let caminhoIMG = CentralImagens.ImagensSemFundo[IdCardMao];
-	
-				let partes = Idslot.split("PosicaoTP");
-				let IdBoxTabuleiro = partes[1];
-				let indexPosition = +IdBoxTabuleiro - 1;
-				tabuleiroP[indexPosition] = IdCardMao;
-	
-				let IDslot = Idslot;
-				let Identif = IdCardMao;
-				let HP = DadosMobsCards.Player[PersonagemEscolhido][Identif].HPMax;
-				
-				CartasEmCampoStatus.Player[IDslot] = {
-					nome: Identif,
-					HP: HP,
-					HPMax: HP,
-					Energia: 1,
-					EnergiaMax: 6
-				};
-	
-				AtualizarHPs();
-	
-				if (caminhoIMG) {
-					slotTabuleiro.style.backgroundImage = `url('${caminhoIMG}')`;
-				}
-	
-				slotTabuleiro.dataset.IdUnico = `Mob${indexPosition}`;
-	
-				const divaApagar = CartaAserExcluida;
-	
-				if (divaApagar) {
-					divaApagar.remove();
-					CartaAserExcluida = '';
-				}
-				cartaSelecionada = '';
-				colocaremCampo = "nao";
-			} else {
-				console.log("Limite atingido");
-			}
-		} else if(CategoriaDaCarta !== 'Invocacao' && tabuleiroP[Verificar] !== '') 
-		{
-			let MobP = `Mob${Verificar}`
-			window.AplicarEfeito(MobP, NomedaCarta, Idslot, CartaAserExcluida);
+	else if(Quem == 'IA'){
+		if(CartasEmCampoStatus.IA[Idslot].nome != ''){
+			PopPainel.classList.add('oculto');
+			PainelBOT.classList.remove('oculto');
+			montarPainelBOT(CardPosition, Idslot);
 		}
 	}
-	else if (colocaremCampo === "nao" && VezdeQuem != 'IA') {
-		let partes = Idslot.split("PosicaoTP");
-		let IdBoxTabuleiro = partes[1];
-		let indexPosition = +IdBoxTabuleiro - 1;
-		let indexCarta = tabuleiroP[indexPosition];
-
-		if (tabuleiroP[indexPosition] !== '') {
-			let IDslot = Idslot;
-			let HPAtual = CartasEmCampoStatus.Player[IDslot].HP;
-			let HPmaximo = CartasEmCampoStatus.Player[IDslot].HPMax;
-			
-			let EnergAtual = CartasEmCampoStatus.Player[IDslot].Energia;
-			let Energmaximo = CartasEmCampoStatus.Player[IDslot].EnergiaMax;
-			
-			const CaminhoImg = CentralImgCardsCF.ImagensComFundo[indexCarta];
-
-			if (CaminhoImg) {
-				DisplayImg.style.backgroundImage = `url('${CaminhoImg}')`;
-			} else {
-				DisplayImg.style.backgroundImage = 'none';
-			}
-
-			DisplayNome.innerText = indexCarta;
-			state.cartaAtual = indexCarta;
-			DisplayHP.innerText = ` HP: ${HPAtual}/ ${HPmaximo}`;
-			DisplayEnergia.innerText = `Energia: ${EnergAtual}/ ${Energmaximo}`;
-			
-			let HPPorcentagem = (HPAtual / HPmaximo) * 100;
-			DisplayHPFill.style.width = `${HPPorcentagem}%`;
-			
-			let EnerPorcentagem = (EnergAtual / Energmaximo) * 100;
-			DisplayEFill.style.width = `${EnerPorcentagem}%`;
-			
-			DisplayTipo.innerText = "Monstro";
-
-			state.IdentificadorUnico = slotTabuleiro.dataset.IdUnico || "vazio";
-
-			Object.keys(EfeitosTodosEmCampo.Player[state.IdentificadorUnico] || {}).forEach(objetos => {
-				let EfeitoNome = objetos;
-				const EfeitoBox = document.createElement("div");
-				let ImgEfeito = CentralImagens.iconEfeitos[EfeitoNome];
-
-				EfeitoBox.classList.add('BoxsEfeitos', 'imagemStyle');
-				EfeitoBox.style.backgroundImage = `url('${ImgEfeito}')`;
-				DisplayEfeitos.appendChild(EfeitoBox);
-			})
-
-			window.AbrirPopPainel('Mostrar');
-		} else {
-			console.log("Selecionar uma carta");
-		}
+	else{
+		alert('ERRO');
 	}
-	perfilEmCampo();
 };
 
 window.AbrirPopPainel = function (PopCorpotamento) {

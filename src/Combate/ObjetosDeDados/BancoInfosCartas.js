@@ -1,10 +1,10 @@
 /* CENTRAL DE TODAS AS IMAGENS DO GAME*/
 export const DadosMobsCards = {
 	IA: {
-		'GoblinGuerreiro': { HPMax: 30, HPminimo: 23, dano: 1, Posicao: [3], categoria: 'meele' },
-		'GoblinArcher': { HPMax: 20, HPminimo: 17, dano: 1, Posicao: [1], categoria: 'ranged' },
-		'GoblinMage': { HPMax: 15, HPminimo: 13, dano: 1, Posicao: [1], categoria: 'ranged' },
-		'GoblinLancer': { HPMax: 25, HPminimo: 22, dano: 1, Posicao: [2], categoria: 'meele' },
+		'GoblinGuerreiro': { HPMax: 30, HPminimo: 23, dano: 1, Posicao: [3], categoria: 'meele', tipo: 'Humoniode' },
+		'GoblinArcher': { HPMax: 20, HPminimo: 17, dano: 1, Posicao: [1], categoria: 'ranged', tipo: 'Humoniode' },
+		'GoblinMage': { HPMax: 15, HPminimo: 13, dano: 1, Posicao: [1], categoria: 'ranged', tipo: 'Humoniode' },
+		'GoblinLancer': { HPMax: 25, HPminimo: 22, dano: 1, Posicao: [2], categoria: 'meele', tipo: 'Humoniode' },
 	},
 	Player: {
 		Druida:{ //DRUIDA CARDS | SUMMONS

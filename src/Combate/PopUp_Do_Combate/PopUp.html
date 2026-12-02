@@ -1,5 +1,6 @@
+
 <div id="PopPainelfundo" class="tela oculto">
-		<div id="PopPainel" class="">
+		<div id="PopPainel" class="oculto">
 			<!-- 1 Parte que fica o perfil da cartas selecionada-->
 			<div id="PrimeiraRow" class="PopRows">
 				<div id="DivImagemEStatus">
@@ -84,4 +85,39 @@
 			</div>
 			
 		</div> <!-- FECHAMENTO DIV DA BOX DO POP -->
+		<div id="Painel-IA" class="">
+			<div id="Div-Img" class="imagemStyle Rows-Bot"></div>
+			<div id="Div-info" class="Rows-Bot">
+				<div id="caixa-nome" class="RowsInformacoes">
+					Goblin Arqueiro</div>
+				<div id="caixa-tipo" class="RowsInformacoes">
+					Monstro</div>
+				<div id="caixa-HP" class="RowsInformacoes">
+					<div id="HP-text" class="">HP:</div>
+					<div id="HP-borda-fill" class="">
+						<div id="HP-Filltext" class=""></div>
+						<div id="HP-preenchimento-fill" class=""></div>
+					</div>
+				</div>
+				<div id="caixa-energ" class="RowsInformacoes">
+					<div id="E-text" class="">ENERGIA:</div>
+					<div id="E-borda-fill" class="">
+						<div id="E-Filltext" class=""></div>
+						<div id="E-preenchimento-fill" class=""></div>
+					</div>
+				</div>
+			</div>
+			<div id="Div-efeitos" class="Rows-Bot">
+				<div id="Btns-Formacao-Skill-Efeitos">
+					<div id="Btn-Formaçao" class="Btns2">Formacao</div>
+					<div id="Btn-Skill" class="Btns2">Skill</div>
+					<div id="Btn-Efeitos" class="Btns2" onclick="Montar_Container_Efeitos_Bot()">Efeitos</div>
+				</div>
+				<div id="container-aba-efeitos">
+					
+				</div>
+			</div>
+			<div id="BtnExit" class="btnsAcoes textoUniversais" onclick="AbrirPopPainel('Esconder')">Fechar</div>
+		</div>
 	</div> <!-- FECHAMENTO DIV DO FUNDO DO POP -->
+	

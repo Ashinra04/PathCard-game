@@ -4,9 +4,9 @@ export const CentralSkills = {
 	
 	'Crunch':	{ dano: 4, tier: 2, custo: 2, descricao: 'Uma mordida que causa dano  medio, podendo critar' },
 
-	'Mordida Sangrenta': { dano: 8, tier: 3, custo: 3, descricao: 'Uma mordida tão forte que faz seu alvo sangrar, causando sangramento no alvo' },
+	'Mordida Sangrenta': { dano: 8, tier: 3, custo: 3, efeito: { Sangramento: { turno: 3, dano: 4 } }, descricao: 'Uma mordida tão forte que faz seu alvo sangrar, causando sangramento no alvo' },
 	
-	'Mordida venenosa': { dano: 8, tier: 3, custo: 3, descricao: 'Uma mordida que inflige envenenamento no alvo, além de causa dano fisico no alvo' },
+	'Mordida venenosa': { dano: 8, tier: 3, custo: 3, efeito: { poison: { turno: 3, dano: 4 } }, descricao: 'Uma mordida que inflige envenenamento no alvo, além de causa dano fisico no alvo' },
 	
 	'bater de asas':	{ dano: 6, tier: 1, custo: 2, descricao: 'Ao bater as asas gera rajadas de vento que causa dano medio' },
 
@@ -16,7 +16,7 @@ export const CentralSkills = {
 	
 	'Cabeçada':	{ dano: 8, tier: 2, custo: 1, descricao: 'O usuário da uma cabeçada no alvo, causando dano baixo no alvo, podendo cdeixar o alvo atordoado' },
 	
-	'Lingua Venenosa':	{ dano: 8, tier: 2, custo: 2, descricao: 'O usuário usa sua lingua que contem veneno para acertar o alvo, causando dano baixo e envenenamento no alvo' },
+	'Lingua Venenosa':	{ dano: 8, tier: 2, custo: 2, efeito: { poison: { turno: 3, dano: 4 } }, descricao: 'O usuário usa sua lingua que contem veneno para acertar o alvo, causando dano baixo e envenenamento no alvo' },
 
 	'Arranhada': { dano: 3, tier: 1, custo: 0, descricao: 'o usuário areanha seu alvo, tendo uma chance de causa sangramento no alvo' },
 

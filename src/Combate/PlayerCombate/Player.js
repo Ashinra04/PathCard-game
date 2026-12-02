@@ -153,7 +153,12 @@ export async function PlyerSkills(btn) {
             }
 
             let danoSkill = CentralSkills[NomeDaSkill]?.dano ?? 0;
-            let custoSkill = CentralSkills[NomeDaSkill]?.custo ?? 0;
+					
+						if(CentralSkills[NomeDaSkill]?.efeito){
+							alert('teste')
+						}
+					
+            let custoSkill = CentralSkills[NomeDaSkill]?.custo ?? 1;
             let descricaoSkill = CentralSkills[NomeDaSkill]?.descricao ?? 'nao tem ainda';
 
             BoxImgCarta.classList.add('oculto');

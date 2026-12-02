@@ -39,7 +39,7 @@ export const EfeitosTodosEmCampo = {
 		Mob8: {},
 	},
 	IA: {
-		Mob0: {},
+		Mob0: { 'Burn': { turno: 1, dano: 10 }  },
 		Mob1: {},
 		Mob2: {},
 		Mob3: {},

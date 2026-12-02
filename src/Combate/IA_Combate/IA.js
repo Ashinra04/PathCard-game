@@ -1,6 +1,7 @@
 import { CentralImagens } from '../ObjetosDeDados/BancoDeimagens.js';
 import { DadosMobsCards } from '../ObjetosDeDados/BancoInfosCartas.js';
 import { CartasEmCampoStatus, EfeitosTodosEmCampo } from '../ObjetosDeDados/CartasEmCampoSts.js';
+import { state } from '../VariaviesList/Variaveis.js';
 
 export function MontarDeckEnimigo () {
 	const numeroSorteados = [];
@@ -161,4 +162,31 @@ window.AcoesIA = async function () {
 	}*/
 
 	VerificarTurnos('Player');
+}
+
+window.Montar_Container_Efeitos_Bot = function(){
+	const caixaPrincipal = document.getElementById('container-aba-efeitos');
+	caixaPrincipal.innerHTML = '';
+
+	Object.keys(EfeitosTodosEmCampo?.IA[state.mobPosition] || {}).forEach(objetos => {
+		let nomeEfeito = objetos;
+		alert(nomeEfeito)
+
+		//let idImg = CentralImagens?.ImagensSemFundo?.iconEfeitos[nomeEfeito] ?? '';
+		console.warn('teste2')
+		
+		let caixa = document.createElement("div");
+		caixa.classList.add('containerEfeitos');
+		caixaPrincipal.appendChild(caixa);
+		console.warn('teste3')
+		
+		let BoxIcon = document.createElement("div");
+		BoxIcon.classList.add('Box-IMG-Efeitos');
+		//BoxIcon.style.backgroundImage = `url('${idImg}')`;
+		caixa.appendChild(BoxIcon);
+
+		let BoxInfo = document.createElement("div");
+		BoxInfo.classList.add('Box-Detalhes-Efeit');
+		caixa.appendChild(BoxInfo);
+	});
 }
